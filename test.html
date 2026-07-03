@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ポモドーロタイマー - スモークテスト</title>
+<style>
+  body { font-family: monospace; background: #111; color: #eee; padding: 24px; }
+  #test-results { white-space: pre; font-size: 14px; line-height: 1.6; }
+  .pass { color: #4fd1a5; }
+  .fail { color: #ff6b6b; }
+  #app-under-test { display: none; }
+</style>
+</head>
+<body>
+  <h1>ポモドーロタイマー - スモークテスト</h1>
+  <div id="test-results">実行中...</div>
+
+  <!-- script.js が期待する要素を、非表示のまま実際に用意しておく -->
+  <div id="app-under-test">
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="focus">集中</button>
+      <button class="mode-btn" data-mode="short">短い休憩</button>
+      <button class="mode-btn" data-mode="long">長い休憩</button>
+    </div>
+
+    <div class="timer-ring">
+      <svg viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+        <circle class="ring-progress" cx="100" cy="100" r="90"></circle>
+      </svg>
+      <div class="time-display" id="timeDisplay">25:00</div>
+    </div>
+
+    <div class="controls">
+      <button id="startPauseBtn" class="primary-btn">開始</button>
+      <button id="resetBtn" class="secondary-btn">リセット</button>
+    </div>
+
+    <div class="session-info">
+      <span>完了したポモドーロ: <strong id="pomodoroCount">0</strong></span>
+    </div>
+
+    <div class="task-section">
+      <div class="task-input-row">
+        <input type="text" id="taskInput" placeholder="何に集中しますか?" />
+        <button id="addTaskBtn">追加</button>
+      </div>
+      <ul id="taskList"></ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+  (function () {
+    const results = [];
+
+    function assert(description, condition) {
+      results.push({ description, pass: !!condition });
+    }
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function click(el) {
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }
+
+    // 1. 初期表示
+    assert("初期表示が25:00である", byId("timeDisplay").textContent === "25:00");
+    assert("初期の完了ポモドーロ数が0である", byId("pomodoroCount").textContent === "0");
+
+    // 2. モード切り替え
+    const shortBtn = document.querySelector('.mode-btn[data-mode="short"]');
+    const longBtn = document.querySelector('.mode-btn[data-mode="long"]');
+    const focusBtn = document.querySelector('.mode-btn[data-mode="focus"]');
+
+    click(shortBtn);
+    assert("短い休憩モードで05:00になる", byId("timeDisplay").textContent === "05:00");
+    assert("短い休憩ボタンがactiveになる", shortBtn.classList.contains("active"));
+
+    click(longBtn);
+    assert("長い休憩モードで15:00になる", byId("timeDisplay").textContent === "15:00");
+
+    click(focusBtn);
+    assert("集中モードに戻すと25:00になる", byId("timeDisplay").textContent === "25:00");
+
+    // 3. リセットボタン
+    click(byId("resetBtn"));
+    assert("リセットボタンで25:00のままである", byId("timeDisplay").textContent === "25:00");
+
+    // 4. タスクの追加
+    const taskInput = byId("taskInput");
+    const taskList = byId("taskList");
+    taskInput.value = "レポートを書く";
+    click(byId("addTaskBtn"));
+
+    assert("タスクが1件追加される", taskList.children.length === 1);
+    assert("タスク入力欄が追加後にクリアされる", taskInput.value === "");
+    assert(
+      "追加したタスクのテキストが表示される",
+      taskList.children[0].textContent.includes("レポートを書く")
+    );
+
+    // 5. タスクの完了トグル
+    const addedTask = taskList.children[0];
+    const label = addedTask.querySelector("span");
+    click(label);
+    assert("タスクをクリックするとdoneクラスが付く", addedTask.classList.contains("done"));
+    click(label);
+    assert("タスクを再度クリックするとdoneクラスが外れる", !addedTask.classList.contains("done"));
+
+    // 6. タスクの削除
+    const removeBtn = addedTask.querySelector(".remove-btn");
+    click(removeBtn);
+    assert("削除ボタンでタスクが消える", taskList.children.length === 0);
+
+    // 結果表示
+    const resultsEl = byId("test-results");
+    const failCount = results.filter((r) => !r.pass).length;
+    resultsEl.innerHTML = results
+      .map(
+        (r) =>
+          `<span class="${r.pass ? "pass" : "fail"}">${r.pass ? "✓" : "✗"} ${r.description}</span>`
+      )
+      .join("\n") + `\n\n${results.length - failCount} / ${results.length} passed`;
+  })();
+  </script>
+</body>
+</html>
