@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポモドーロタイマー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <h1>🍅 ポモドーロタイマー</h1>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="focus">集中</button>
+      <button class="mode-btn" data-mode="short">短い休憩</button>
+      <button class="mode-btn" data-mode="long">長い休憩</button>
+    </div>
+
+    <div class="timer-ring">
+      <svg viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+        <circle class="ring-progress" cx="100" cy="100" r="90"></circle>
+      </svg>
+      <div class="time-display" id="timeDisplay">25:00</div>
+    </div>
+
+    <div class="controls">
+      <button id="startPauseBtn" class="primary-btn">開始</button>
+      <button id="resetBtn" class="secondary-btn">リセット</button>
+    </div>
+
+    <div class="session-info">
+      <span>完了したポモドーロ: <strong id="pomodoroCount">0</strong></span>
+    </div>
+
+    <div class="task-section">
+      <h2>今のタスク</h2>
+      <div class="task-input-row">
+        <input type="text" id="taskInput" placeholder="何に集中しますか?" />
+        <button id="addTaskBtn">追加</button>
+      </div>
+      <ul id="taskList"></ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
